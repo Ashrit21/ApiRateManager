@@ -14,6 +14,7 @@ import java.util.Map;
 
 @RestController
 public class RateLimitDemoController {
+
     private final Map<String, RateLimiter> limiters = Map.of(
             "fixed-window", new FixedWindowRateLimiter(5, 10_000),
             "sliding-window", new SlidingWindowCounterLimiter(5, 10_000),
@@ -24,16 +25,27 @@ public class RateLimitDemoController {
     public ResponseEntity<?> tryRequest(
             @RequestParam String apiKey,
             @RequestParam(defaultValue = "token-bucket") String algorithm) {
+
+        // Validate API key
+        if (apiKey.isBlank()) {
+            return ResponseEntity.badRequest()
+                    .body("API key must not be blank.");
+        }
+
         RateLimiter rateLimiter = limiters.get(algorithm.toLowerCase());
+
         if (rateLimiter == null) {
             return ResponseEntity.badRequest()
                     .body("Unknown algorithm. Use fixed-window, sliding-window, or token-bucket.");
         }
 
-        RateLimitResult result = rateLimiter.tryAcquire(apiKey, System.currentTimeMillis());
+        RateLimitResult result = rateLimiter.tryAcquire(
+                apiKey, System.currentTimeMillis());
+
         if (result.allowed()) {
             return ResponseEntity.ok(result);
         }
+
         return ResponseEntity.status(429).body(result);
     }
 }

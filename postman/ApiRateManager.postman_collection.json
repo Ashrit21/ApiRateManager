@@ -1,0 +1,918 @@
+{
+  "info": {
+    "name": "ApiRateManager - Automated API Smoke Tests",
+    "description": "Run in order with zero runner delay. Timing-sensitive checks may fail on slow machines. Covers quota, isolation, recovery and validation; boundary burst and gradual refill are not included.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "key",
+      "value": ""
+    },
+    {
+      "key": "defaultKey",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "fixed-window: request 1",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{key}}&algorithm=fixed-window"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"key\", pm.variables.replaceIn(\"{{$guid}}\"));",
+              "setTimeout(function () {}, 10000 - Date.now() % 10000 + 100);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(4); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "fixed-window: request 2",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{key}}&algorithm=fixed-window"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(3); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "fixed-window: request 3",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{key}}&algorithm=fixed-window"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(2); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "fixed-window: request 4",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{key}}&algorithm=fixed-window"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(1); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "fixed-window: request 5",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{key}}&algorithm=fixed-window"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(0); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "fixed-window: request 6",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{key}}&algorithm=fixed-window"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 429\", function () { pm.response.to.have.status(429); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(false); pm.expect(r.remaining).to.eql(0); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.above(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "fixed-window: independent client",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{$guid}}&algorithm=fixed-window"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(4); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "fixed-window: recovery",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{key}}&algorithm=fixed-window"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "setTimeout(function () {}, 10500);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(4); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sliding-window: request 1",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{key}}&algorithm=sliding-window"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"key\", pm.variables.replaceIn(\"{{$guid}}\"));",
+              "setTimeout(function () {}, 10000 - Date.now() % 10000 + 100);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(4); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sliding-window: request 2",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{key}}&algorithm=sliding-window"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(3); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sliding-window: request 3",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{key}}&algorithm=sliding-window"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(2); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sliding-window: request 4",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{key}}&algorithm=sliding-window"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(1); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sliding-window: request 5",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{key}}&algorithm=sliding-window"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(0); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sliding-window: request 6",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{key}}&algorithm=sliding-window"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 429\", function () { pm.response.to.have.status(429); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(false); pm.expect(r.remaining).to.eql(0); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.above(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sliding-window: independent client",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{$guid}}&algorithm=sliding-window"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(4); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sliding-window: recovery",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{key}}&algorithm=sliding-window"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "setTimeout(function () {}, 21000);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(4); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "token-bucket: request 1",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{key}}&algorithm=token-bucket"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"key\", pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(4); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "token-bucket: request 2",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{key}}&algorithm=token-bucket"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(3); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "token-bucket: request 3",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{key}}&algorithm=token-bucket"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(2); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "token-bucket: request 4",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{key}}&algorithm=token-bucket"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(1); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "token-bucket: request 5",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{key}}&algorithm=token-bucket"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(0); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "token-bucket: request 6",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{key}}&algorithm=token-bucket"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 429\", function () { pm.response.to.have.status(429); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(false); pm.expect(r.remaining).to.eql(0); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.above(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "token-bucket: independent client",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{$guid}}&algorithm=token-bucket"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(4); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "token-bucket: recovery",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{key}}&algorithm=token-bucket"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "setTimeout(function () {}, 10500);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(4); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "fixed-window: empty key",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey=&algorithm=fixed-window"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "fixed-window: whitespace key",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey=%20%20&algorithm=fixed-window"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sliding-window: empty key",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey=&algorithm=sliding-window"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sliding-window: whitespace key",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey=%20%20&algorithm=sliding-window"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "token-bucket: empty key",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey=&algorithm=token-bucket"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "token-bucket: whitespace key",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey=%20%20&algorithm=token-bucket"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unknown algorithm",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{$guid}}&algorithm=invalid"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing key",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?algorithm=fixed-window"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Default algorithm",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{defaultKey}}"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"defaultKey\", pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(4); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Default shares token bucket state",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/demo/request?apiKey={{defaultKey}}&algorithm=token-bucket"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": []
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Rate limit response\", function () { const r=pm.response.json(); pm.expect(r.allowed).to.eql(true); pm.expect(r.remaining).to.eql(3); pm.expect(r.retryAfterMs).to.be.a(\"number\"); pm.expect(r.retryAfterMs).to.be.equal(0); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
