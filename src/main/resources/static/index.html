@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Rate Manager</title>
+<style>
+:root{--navy:#0b1730;--navy2:#16294f;--bg:#f1f4f9;--card:#fff;--text:#1b2433;--muted:#5f6b7a;--line:#e1e6ee;--ok:#15803d;--bad:#c62828;--accent:#0f766e;--accent-dark:#115e59;--soft:#e0f2f1}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);font:15px/1.6 "Segoe UI",system-ui,Arial,sans-serif;background:linear-gradient(180deg,var(--navy) 0,var(--navy2) 440px,var(--bg) 440px)}
+nav{position:sticky;top:0;z-index:5;background:rgba(11,23,48,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:4px;padding:12px 24px;flex-wrap:wrap}
+nav .brand{font-weight:700;color:#fff;margin-right:auto;letter-spacing:.3px}
+nav button{background:transparent;color:#cfd8ea;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit}
+nav button:hover{background:rgba(255,255,255,.1);color:#fff}
+nav button.active{background:var(--accent);color:#fff}
+main{max-width:1000px;margin:0 auto;padding:28px 16px 40px}
+.view{display:none}.view.show{display:block}
+h1{font-size:34px;line-height:1.2;margin:0 0 10px;color:#fff}
+h2{font-size:22px;margin:0 0 14px;color:#fff}
+h3{font-size:16px;margin:16px 0 6px}
+.hero{padding:30px 0 34px;color:#cfd8ea}
+.hero p{max-width:640px;margin:0 0 20px;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:28px}
+.stat{background:var(--card);border-radius:12px;padding:16px 18px;box-shadow:0 6px 20px rgba(11,23,48,.12)}
+.stat b{display:block;font-size:26px;color:var(--accent)}
+.stat span{color:var(--muted);font-size:13px}
+.section-title{color:var(--text);font-size:20px;margin:6px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 4px 16px rgba(11,23,48,.06)}
+.card.click{cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.card.click:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(11,23,48,.14);border-color:var(--accent)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--accent);margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select,input{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--text)}
+button.btn{font:inherit;padding:10px 20px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer;font-weight:600}
+button.btn:hover{background:var(--accent-dark)}
+button.btn.ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.55)}
+button.btn.ghost:hover{background:rgba(255,255,255,.18)}
+button.btn.ghost.dark{background:transparent;color:var(--text);border:1px solid var(--line)}
+button.btn.ghost.dark:hover{background:var(--bg)}
+button.btn.stop{background:var(--bad)}
+button.btn:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button{padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--text);cursor:pointer;font:inherit}
+.tabs button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+tbody tr:last-child td{border-bottom:0}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.note{color:var(--muted);font-size:13px}
+.chip{display:inline-block;padding:3px 10px;border-radius:8px;font-weight:600;margin:2px 4px 2px 0;font-size:13px}
+.chip.ok{background:#dcfce7}.chip.bad{background:#fee2e2}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;min-width:110px}
+.bar span{display:block;height:100%;background:var(--ok)}
+.bar span.over{background:var(--bad)}
+ul{margin:6px 0 0;padding-left:20px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 30px}
+.scroll{overflow-x:auto}
+.banner{padding:16px 18px;border-radius:12px;margin:18px 0;font-weight:600;font-size:16px}
+.banner small{display:block;font-weight:400;font-size:14px;margin-top:2px}
+.banner.idle{background:#eef2f7;color:var(--muted)}
+.banner.ok{background:#dcfce7;color:#166534}
+.banner.bad{background:#fee2e2;color:#991b1b}
+.label{font-weight:600;margin:14px 0 6px}
+.slots{display:flex;gap:8px}
+.slot{flex:1;height:38px;border-radius:8px;background:#d5dbe5;transition:background .25s}
+.slot.free{background:#22c55e}
+#clockFill{background:var(--accent)}
+.bar.big{height:16px;border-radius:8px}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:20px 0}
+.why div{background:var(--soft);border-radius:12px;padding:14px 16px;color:#134e4a;font-size:14px}
+.why b{display:block;margin-bottom:4px}
+#timeline div{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+#timeline .t{color:var(--muted);font-family:ui-monospace,Consolas,monospace;font-size:12px;margin-right:8px}
+canvas#pattern{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:8px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.legend i.dash{border-radius:0;width:14px;height:0;border-top:2px dashed #7c8aa0}
+.seq{font-size:15px;padding:10px 12px;background:#f6f8fb;border-radius:10px;min-height:44px}
+.seq .arrow{color:var(--muted);margin:0 6px}
+.how{background:var(--soft);border-radius:12px;padding:14px 16px;color:#134e4a;font-size:14px;margin-top:14px}
+</style>
+</head>
+<body>
+<nav>
+  <span class="brand">API Rate Manager</span>
+  <button data-view="home" class="active">Home</button>
+  <button data-view="algos">Algorithms</button>
+  <button data-view="compare">Compare</button>
+  <button data-view="demo">Live Demo</button>
+  <button data-view="bench">Benchmark</button>
+</nav>
+
+<main>
+  <section id="home" class="view show">
+    <div class="hero">
+      <h1>Rate limiting for a<br>public API</h1>
+      <p>A free-tier quota per API key: 5 requests every 10 seconds. We compare three algorithms and show why the simplest one can be fooled at a window boundary.</p>
+      <div class="row">
+        <button class="btn" data-go="demo">Open the live demo</button>
+        <button class="btn ghost" data-go="compare">Compare algorithms</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>3</b><span>algorithms compared</span></div>
+      <div class="stat"><b>5 / 10 s</b><span>quota per API key</span></div>
+      <div class="stat"><b>100%</b><span>Fixed Window excess at a boundary</span></div>
+      <div class="stat"><b>0%</b><span>Sliding Window and Token Bucket excess</span></div>
+    </div>
+    <div class="section-title">Pick an algorithm</div>
+    <div class="grid" id="homeCards"></div>
+  </section>
+
+  <section id="algos" class="view">
+    <h2>Algorithms</h2>
+    <div class="tabs" id="algoTabs"></div>
+    <div class="card" id="algoDetail"></div>
+  </section>
+
+  <section id="compare" class="view">
+    <h2>Compare the three algorithms</h2>
+    <div class="card scroll">
+      <table>
+        <thead><tr><th>Feature</th><th>Fixed Window</th><th>Sliding Window</th><th>Token Bucket</th></tr></thead>
+        <tbody>
+          <tr><td>Time per request</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
+          <tr><td>Space per key</td><td>1 counter + timestamp</td><td>2 counters</td><td>Token count + last refill time</td></tr>
+          <tr><td>Boundary burst</td><td class="bad">Up to 2x the limit</td><td class="ok">Closed</td><td class="ok">Closed</td></tr>
+          <tr><td>Allows bursts</td><td>Only by accident</td><td>No, strict</td><td>Yes, on purpose, up to bucket size</td></tr>
+          <tr><td>Accuracy</td><td class="bad">Lowest</td><td>Good (an estimate)</td><td>Exact for its own rule</td></tr>
+          <tr><td>Simplicity</td><td class="ok">Easiest</td><td>Medium</td><td>Medium</td></tr>
+          <tr><td>Benchmark: admitted (limit 5)</td><td class="bad">10 (100% over)</td><td class="ok">5 (0% over)</td><td class="ok">5 (0% over)</td></tr>
+          <tr><td>Best for</td><td>Simple, low-stakes limits</td><td>Strict free-tier quotas</td><td>APIs that tolerate short bursts</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid" style="margin-top:16px">
+      <div class="card"><h3 style="margin-top:0">Choose Fixed Window when</h3><p class="note" style="margin:0">Simplicity matters more than accuracy. It is the baseline the others improve on.</p></div>
+      <div class="card"><h3 style="margin-top:0">Choose Sliding Window when</h3><p class="note" style="margin:0">The quota must be enforced strictly, as with a free-tier plan. It fixes the boundary problem with only two counters.</p></div>
+      <div class="card"><h3 style="margin-top:0">Choose Token Bucket when</h3><p class="note" style="margin:0">Clients may send short bursts as long as their average rate stays within the limit.</p></div>
+    </div>
+  </section>
+
+  <section id="demo" class="view">
+    <h2>Live demo</h2>
+    <div class="card" style="margin-bottom:16px">
+      <div class="tabs" id="demoTabs"></div>
+      <div class="row">
+        <input id="key" value="demo-key" aria-label="API key">
+        <button class="btn" id="send">Send request</button>
+        <button class="btn" id="auto">Start auto-send</button>
+        <select id="rate" aria-label="Auto-send speed">
+          <option value="1000">1 request per second</option>
+          <option value="500" selected>2 requests per second</option>
+          <option value="250">4 requests per second</option>
+          <option value="100">10 requests per second</option>
+        </select>
+        <button class="btn ghost dark" id="reset">Start fresh (new key)</button>
+      </div>
+
+      <div id="banner" class="banner idle">Press Send request, or Start auto-send to watch the pattern build up.</div>
+
+      <h3 style="margin-top:0">Pattern over the last 30 seconds</h3>
+      <canvas id="pattern" width="960" height="170"></canvas>
+      <div class="legend">
+        <span><i style="background:#22c55e"></i>Allowed (200)</span>
+        <span><i style="background:#ef4444"></i>Blocked (429)</span>
+        <span id="dashLegend"><i class="dash"></i>Window reset</span>
+      </div>
+
+      <div class="label">The pattern in words</div>
+      <div class="seq" id="seq">Start sending to see the pattern.</div>
+
+      <div class="label">Totals per 10-second window</div>
+      <table>
+        <thead><tr><th>Window starting</th><th>Allowed</th><th>Blocked</th></tr></thead>
+        <tbody id="winRows"><tr><td colspan="3" class="note">Nothing yet.</td></tr></tbody>
+      </table>
+
+      <div class="how" id="how"></div>
+
+      <div class="label">Your quota</div>
+      <div class="slots" id="slots"></div>
+      <div class="note" id="slotNote"></div>
+
+      <div class="label" id="clockLabel"></div>
+      <div class="bar big"><span id="clockFill" style="width:0%"></span></div>
+      <div class="note" id="clockNote"></div>
+
+      <div class="why">
+        <div><b>Why a request gets blocked</b><span id="whyBlock"></span></div>
+        <div><b>Why it is released later</b><span id="whyRelease"></span></div>
+      </div>
+
+      <h3 style="margin-top:0">What happened (manual clicks)</h3>
+      <div id="timeline"><span class="note">No requests yet.</span></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Boundary burst</h3>
+      <p class="note" style="margin-top:0">Waits for the next 10-second boundary, then sends 20 requests (10 before, 10 after) to every algorithm, each with a fresh API key. The limit is 5.</p>
+      <div class="row"><button class="btn" id="burst">Run boundary burst</button><span id="status" class="note"></span></div>
+      <table style="margin-top:14px">
+        <thead><tr><th>Algorithm</th><th>Sent</th><th>Admitted</th><th>Excess</th><th></th></tr></thead>
+        <tbody id="burstRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="bench" class="view">
+    <h2>Benchmark result</h2>
+    <div class="card">
+      <p style="margin-top:0">50 requests from one API key, 25 at 9,999 ms and 25 at 10,000 ms, with a limit of 5 per 10 seconds. Measured with <code>BoundaryBurstBenchmark</code>.</p>
+      <table>
+        <thead><tr><th>Algorithm</th><th>Admitted</th><th>Excess over limit</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>Fixed Window</td><td>10</td><td class="bad">5 (100%)</td><td><div class="bar"><span class="over" style="width:100%"></span></div></td></tr>
+          <tr><td>Sliding Window</td><td>5</td><td class="ok">0 (0%)</td><td><div class="bar"><span style="width:50%"></span></div></td></tr>
+          <tr><td>Token Bucket</td><td>5</td><td class="ok">0 (0%)</td><td><div class="bar"><span style="width:50%"></span></div></td></tr>
+        </tbody>
+      </table>
+      <h3>Why Fixed Window goes over</h3>
+      <p>It resets its counter at every boundary. It lets 5 through at 9,999 ms, resets at 10,000 ms, and lets 5 more through: 10 requests in one millisecond. Sliding Window still counts the previous window at the start of a new one, and Token Bucket remembers how many tokens are left, so neither is fooled.</p>
+    </div>
+  </section>
+</main>
+<footer>API Rate Manager &middot; Fixed Window, Sliding Window and Token Bucket</footer>
+
+<script>
+const LIMIT = 5, WINDOW = 10000, REFILL_PER_SEC = 0.5, SPAN = 30000;
+const ALGS = [
+  {id:'fixed-window', name:'Fixed Window', tag:'Naive baseline',
+   how:'Counts requests in fixed blocks of time. The counter resets to zero when a new block starts.',
+   good:['Simplest to build','One counter and one timestamp per key'],
+   bad:['A burst across a boundary can get up to 2x the limit'],
+   cx:'O(1) time, O(1) space per key',
+   whyBlock:'This 10-second window already holds 5 requests. Fixed Window counts per block of time, so the 6th request in the same block is refused.',
+   whyRelease:'When the window ends, the counter resets to 0 and a fresh window allows 5 more. That reset is also the weakness: a burst across the boundary gets double.',
+   how2:'Expected pattern: 5 green dots, then red dots until the dashed line. At the dashed line the counter resets, so 5 green dots appear at once, and the cycle repeats.'},
+  {id:'sliding-window', name:'Sliding Window', tag:'Strict quota',
+   how:'Keeps the current and previous window counts and estimates the rolling count: previous x (1 - elapsed) + current. A request is allowed only if the estimate plus one stays within the limit.',
+   good:['Closes the boundary burst','Only two counters per key'],
+   bad:['The estimate is approximate and errs on the side of blocking'],
+   cx:'O(1) time, O(1) space per key',
+   whyBlock:'The requests from the last 10 seconds, with the previous window counted by how much of it still overlaps, add up to the limit. One more would break the quota.',
+   whyRelease:'As time moves, older requests slide out of the 10-second view and their weight fades, so room opens up gradually. You may need to wait a little past the countdown.',
+   how2:'Expected pattern: 5 green dots, then red dots. After the dashed line the green dots do not all come back at once. They return gradually, because the previous window still counts and fades out as time passes.'},
+  {id:'token-bucket', name:'Token Bucket', tag:'Allows short bursts',
+   how:'A bucket holds tokens that refill at a steady rate. Each request spends one token. Refill is computed from elapsed time, so no background timer is needed.',
+   good:['Allows controlled bursts up to the bucket size','Smooth average rate'],
+   bad:['Bursts are allowed on purpose, so it is less strict'],
+   cx:'O(1) time, O(1) space per key',
+   whyBlock:'Every request spends one token. After 5 quick requests the bucket is empty, so there is nothing left to spend.',
+   whyRelease:'Tokens refill steadily, one every 2 seconds. After waiting, a token is back in the bucket and a request can go through.',
+   how2:'Expected pattern: 5 green dots at the start (a full bucket), then mostly red dots with a single green dot about every 2 seconds, as each new token is spent immediately.'}
+];
+const $ = id => document.getElementById(id);
+
+/* ---------- navigation ---------- */
+function show(view){
+  if (view !== 'demo') stopAuto();
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('show', v.id === view));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.view));
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+
+/* ---------- API ---------- */
+async function hit(alg, key){
+  const r = await fetch('/demo/request?apiKey=' + encodeURIComponent(key) + '&algorithm=' + alg);
+  let body = null; try { body = await r.json(); } catch(e){}
+  return {status:r.status, body};
+}
+
+/* ---------- home + algorithms ---------- */
+$('homeCards').innerHTML = ALGS.map(a =>
+  '<div class="card click" data-alg="' + a.id + '"><span class="tag">' + a.tag + '</span><h3 style="margin-top:0">' + a.name +
+  '</h3><p class="note" style="margin:0">' + a.how.split('. ')[0] + '.</p></div>').join('');
+document.querySelectorAll('#homeCards .card').forEach(c => c.onclick = () => { openAlgo(c.dataset.alg); show('algos'); });
+
+function openAlgo(id){
+  $('algoTabs').innerHTML = ALGS.map(a => '<button class="' + (a.id === id ? 'active' : '') + '" data-id="' + a.id + '">' + a.name + '</button>').join('');
+  document.querySelectorAll('#algoTabs button').forEach(b => b.onclick = () => openAlgo(b.dataset.id));
+  const a = ALGS.find(x => x.id === id);
+  $('algoDetail').innerHTML =
+    '<span class="tag">' + a.tag + '</span><h2 style="color:var(--text)">' + a.name + '</h2><p>' + a.how + '</p>' +
+    '<h3>Strengths</h3><ul>' + a.good.map(t => '<li>' + t + '</li>').join('') + '</ul>' +
+    '<h3>Weakness</h3><ul>' + a.bad.map(t => '<li>' + t + '</li>').join('') + '</ul>' +
+    '<h3>Complexity</h3><p>' + a.cx + '</p>' +
+    '<h3>Try it</h3><div class="row"><button class="btn" id="tryBtn">Send a request</button>' +
+    '<span class="note">Uses the key try-' + a.id + '. Send 6 or more to see it block.</span></div><div id="tryOut" style="margin-top:10px"></div>';
+  $('tryBtn').onclick = async () => {
+    try {
+      const r = await hit(a.id, 'try-' + a.id);
+      const okay = r.status === 200;
+      $('tryOut').insertAdjacentHTML('afterbegin', '<span class="chip ' + (okay ? 'ok' : 'bad') + '">' + r.status + (okay ? ' allowed' : ' blocked') + '</span>');
+    } catch(e){ $('tryOut').textContent = 'Could not reach the API. Is the app running?'; }
+  };
+}
+openAlgo(ALGS[0].id);
+
+/* ---------- live demo state ---------- */
+let demoAlg = ALGS[0].id;
+const states = {};
+function getState(){
+  const k = demoAlg + '|' + $('key').value;
+  return states[k] || (states[k] = {used:0, t:null, until:0, status:'idle', remaining:LIMIT, events:[]});
+}
+function curAlg(){ return ALGS.find(a => a.id === demoAlg); }
+
+$('slots').innerHTML = Array.from({length:LIMIT}, () => '<div class="slot"></div>').join('');
+
+function renderDemoTabs(){
+  $('demoTabs').innerHTML = ALGS.map(a => '<button class="' + (a.id === demoAlg ? 'active' : '') + '" data-id="' + a.id + '">' + a.name + '</button>').join('');
+  document.querySelectorAll('#demoTabs button').forEach(b => b.onclick = () => { stopAuto(); demoAlg = b.dataset.id; renderDemoTabs(); renderWhy(); tick(); });
+}
+function renderWhy(){
+  $('whyBlock').textContent = curAlg().whyBlock;
+  $('whyRelease').textContent = curAlg().whyRelease;
+  $('how').innerHTML = '<b>How to read the pattern.</b> ' + curAlg().how2;
+  $('dashLegend').style.display = demoAlg === 'token-bucket' ? 'none' : '';
+}
+
+function estUsed(s, now){
+  if (s.t == null) return 0;
+  if (demoAlg === 'fixed-window') return Math.floor(now / WINDOW) === Math.floor(s.t / WINDOW) ? s.used : 0;
+  if (demoAlg === 'sliding-window'){
+    const d = Math.floor(now / WINDOW) - Math.floor(s.t / WINDOW);
+    return d === 0 ? s.used : d === 1 ? s.used * (1 - (now % WINDOW) / WINDOW) : 0;
+  }
+  const tokens = Math.min(LIMIT, (LIMIT - s.used) + (now - s.t) / 1000 * REFILL_PER_SEC);
+  return LIMIT - tokens;
+}
+
+/* ---------- pattern chart ---------- */
+function drawPattern(){
+  const c = $('pattern'), g = c.getContext('2d'), W = c.width, H = c.height, now = Date.now();
+  const s = getState(), x = t => W - (now - t) / SPAN * W;
+  const yOk = 52, yBad = H - 44;
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = '#f6f8fb'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#e1e6ee'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
+  g.fillStyle = '#5f6b7a'; g.font = '12px Segoe UI, Arial';
+  g.fillText('Allowed', 8, 16); g.fillText('Blocked', 8, H - 8);
+  g.fillText('30 s ago', 8, H / 2 - 6); g.textAlign = 'right'; g.fillText('now', W - 8, H / 2 - 6); g.textAlign = 'left';
+  if (demoAlg !== 'token-bucket'){
+    g.setLineDash([6, 5]); g.strokeStyle = '#7c8aa0'; g.lineWidth = 1.5;
+    for (let t = Math.floor((now - SPAN) / WINDOW) * WINDOW + WINDOW; t <= now; t += WINDOW){
+      const px = x(t);
+      g.beginPath(); g.moveTo(px, 0); g.lineTo(px, H); g.stroke();
+      g.fillStyle = '#5f6b7a'; g.fillText('reset', px + 4, 30);
+    }
+    g.setLineDash([]);
+  }
+  s.events.forEach(e => {
+    if (e.t < now - SPAN) return;
+    g.beginPath();
+    g.fillStyle = e.ok ? '#22c55e' : '#ef4444';
+    g.arc(x(e.t), e.ok ? yOk : yBad, 6, 0, Math.PI * 2); g.fill();
+  });
+  g.strokeStyle = '#0f766e'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(W - 1, 0); g.lineTo(W - 1, H); g.stroke();
+}
+
+function renderPattern(){
+  const ev = getState().events;
+  if (!ev.length){ $('seq').textContent = 'Start sending to see the pattern.'; $('winRows').innerHTML = '<tr><td colspan="3" class="note">Nothing yet.</td></tr>'; return; }
+  const segs = [];
+  ev.forEach(e => { const l = segs[segs.length - 1]; if (l && l.ok === e.ok) l.n++; else segs.push({ok:e.ok, n:1}); });
+  $('seq').innerHTML = segs.slice(-6).map(sg =>
+    '<span class="' + (sg.ok ? 'ok' : 'bad') + '">' + sg.n + ' ' + (sg.ok ? 'allowed' : 'blocked') + '</span>').join('<span class="arrow">&rarr;</span>');
+  const wins = {};
+  ev.forEach(e => { const k = Math.floor(e.t / WINDOW); wins[k] = wins[k] || {ok:0, bad:0}; wins[k][e.ok ? 'ok' : 'bad']++; });
+  $('winRows').innerHTML = Object.keys(wins).sort((a, b) => b - a).slice(0, 5).map(k => {
+    const t = new Date(k * WINDOW).toLocaleTimeString([], {hour12:false});
+    return '<tr><td>' + t + '</td><td class="ok">' + wins[k].ok + '</td><td class="bad">' + wins[k].bad + '</td></tr>';
+  }).join('');
+}
+
+/* ---------- live status ---------- */
+function tick(){
+  const now = Date.now(), s = getState(), used = estUsed(s, now);
+  const free = Math.max(0, Math.min(LIMIT, Math.floor(LIMIT - used + 0.0001)));
+  document.querySelectorAll('#slots .slot').forEach((el, i) => el.classList.toggle('free', i < free));
+  $('slotNote').textContent = free + ' of ' + LIMIT + ' requests free (estimated from your last request)';
+
+  if (demoAlg === 'token-bucket'){
+    const tokens = LIMIT - used;
+    const frac = tokens >= LIMIT ? 1 : tokens - Math.floor(tokens);
+    $('clockLabel').textContent = 'Next token refill';
+    $('clockFill').style.width = (frac * 100) + '%';
+    $('clockNote').textContent = tokens >= LIMIT ? 'Bucket is full.' : 'One token every 2 seconds. Next token in about ' + ((1 - frac) / REFILL_PER_SEC).toFixed(1) + ' s.';
+  } else {
+    const into = now % WINDOW;
+    $('clockLabel').textContent = 'Current 10-second window';
+    $('clockFill').style.width = (into / WINDOW * 100) + '%';
+    $('clockNote').textContent = 'The window resets in ' + ((WINDOW - into) / 1000).toFixed(1) + ' s.' +
+      (demoAlg === 'sliding-window' ? ' Older requests fade out gradually as it slides.' : ' The counter returns to 0 at the reset.');
+  }
+
+  const b = $('banner');
+  if (s.status === 'allowed'){
+    b.className = 'banner ok';
+    b.innerHTML = 'Allowed (200)<small>' + s.remaining + ' of ' + LIMIT + ' requests left right after this one.</small>';
+  } else if (s.status === 'blocked'){
+    if (s.until > now){
+      b.className = 'banner bad';
+      b.innerHTML = 'Blocked (429)<small>You can try again in ' + ((s.until - now) / 1000).toFixed(1) + ' s. Requests are refused until then.</small>';
+    } else {
+      b.className = 'banner ok';
+      b.innerHTML = 'Released<small>The limit has eased. You can send again now.</small>';
+    }
+  } else {
+    b.className = 'banner idle';
+    b.textContent = 'Press Send request, or Start auto-send to watch the pattern build up.';
+  }
+  drawPattern();
+  renderPattern();
+}
+
+function addTimeline(text, good){
+  const box = $('timeline');
+  if (box.querySelector('.note')) box.innerHTML = '';
+  const t = new Date().toLocaleTimeString([], {hour12:false}) + '.' + String(Date.now() % 1000).padStart(3, '0');
+  box.insertAdjacentHTML('afterbegin', '<div><span class="t">' + t + '</span><span class="' + (good ? 'ok' : 'bad') + '">' + text + '</span></div>');
+}
+
+/* ---------- sending ---------- */
+async function sendOne(manual){
+  const s = getState();
+  try {
+    const {status, body} = await hit(demoAlg, $('key').value || 'demo-key');
+    const now = Date.now(), ok = status === 200;
+    s.t = now;
+    s.events.push({t:now, ok});
+    if (s.events.length > 400) s.events.shift();
+    if (ok){
+      s.remaining = body && body.remaining != null ? body.remaining : Math.max(0, LIMIT - 1);
+      s.used = LIMIT - s.remaining; s.status = 'allowed'; s.until = 0;
+      if (manual) addTimeline('Allowed. ' + s.remaining + ' of ' + LIMIT + ' left.', true);
+    } else {
+      s.used = LIMIT; s.status = 'blocked';
+      s.until = now + (body && body.retryAfterMs ? body.retryAfterMs : 0);
+      if (manual) addTimeline('Blocked. Retry in ' + (((body && body.retryAfterMs) || 0) / 1000).toFixed(1) + ' s.', false);
+    }
+    tick();
+  } catch(e){
+    stopAuto();
+    $('banner').className = 'banner bad';
+    $('banner').textContent = 'Could not reach the API. Is the app running?';
+  }
+}
+$('send').onclick = () => sendOne(true);
+
+let autoTimer = null;
+function stopAuto(){
+  if (autoTimer){ clearInterval(autoTimer); autoTimer = null; }
+  const b = $('auto'); b.textContent = 'Start auto-send'; b.classList.remove('stop');
+}
+function startAuto(){
+  sendOne(false);
+  autoTimer = setInterval(() => sendOne(false), +$('rate').value);
+  const b = $('auto'); b.textContent = 'Stop auto-send'; b.classList.add('stop');
+}
+$('auto').onclick = () => autoTimer ? stopAuto() : startAuto();
+$('rate').onchange = () => { if (autoTimer){ stopAuto(); startAuto(); } };
+
+$('reset').onclick = () => {
+  stopAuto();
+  $('key').value = 'demo-' + Math.random().toString(36).slice(2, 6);
+  $('timeline').innerHTML = '<span class="note">No requests yet.</span>';
+  tick();
+};
+$('key').addEventListener('input', tick);
+renderDemoTabs(); renderWhy(); tick();
+setInterval(tick, 100);
+
+/* ---------- boundary burst ---------- */
+$('burst').onclick = async () => {
+  const btn = $('burst'); btn.disabled = true;
+  const run = Date.now().toString(36), res = {};
+  ALGS.forEach(a => res[a.id] = {sent:0, ok:0});
+  const boundary = Math.ceil((Date.now() + 1500) / WINDOW) * WINDOW;
+  const start = boundary - 400 + 10;
+  const timer = setInterval(() => {
+    $('status').textContent = 'Waiting for the boundary, about ' + Math.max(0, Math.ceil((boundary - Date.now()) / 1000)) + ' s...';
+  }, 200);
+  const jobs = [];
+  for (let i = 0; i < 20; i++){
+    const at = start + i * 40;
+    jobs.push(new Promise(resolve => setTimeout(async () => {
+      await Promise.all(ALGS.map(async a => {
+        try {
+          const {status} = await hit(a.id, 'burst-' + run + '-' + a.id);
+          res[a.id].sent++; if (status === 200) res[a.id].ok++;
+        } catch(e){}
+      }));
+      resolve();
+    }, Math.max(0, at - Date.now()))));
+  }
+  await Promise.all(jobs);
+  clearInterval(timer);
+  $('burstRows').innerHTML = ALGS.map(a => {
+    const r = res[a.id], ex = Math.max(0, r.ok - LIMIT), w = Math.min(100, r.ok * 10);
+    return '<tr><td>' + a.name + '</td><td>' + r.sent + '</td><td>' + r.ok + '</td><td class="' + (ex ? 'bad' : 'ok') + '">' + ex + ' (' + Math.round(ex * 100 / LIMIT) + '%)</td>' +
+      '<td><div class="bar"><span class="' + (ex ? 'over' : '') + '" style="width:' + w + '%"></span></div></td></tr>';
+  }).join('');
+  $('status').textContent = 'Done.';
+  btn.disabled = false;
+};
+</script>
+</body>
+</html>
