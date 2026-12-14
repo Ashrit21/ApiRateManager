@@ -71,7 +71,7 @@ On Linux/macOS:
 ./mvnw spring-boot:run
 ```
 
-Open http://localhost:8080 in a browser. Use the Live Demo to select an algorithm, send requests and observe accepted and rejected traffic. No separate frontend server is required.
+Open http://localhost:8080 in a browser to access TicketNest, a simulated concert ticket booking platform. Users can book tickets, view booking history, observe real-time rate limiting, and compare the three algorithms through the Analytics & Benchmark section. No separate frontend server is required.
 
 ## REST API
 
@@ -172,7 +172,15 @@ The recorded local run passed **60/60 assertions**. The collection covers reques
 
 ### Frontend verification
 
-The homepage, all three live algorithm demonstrations and the boundary-burst demonstration were checked locally. Browser network inspection confirmed real HTTP 200 and 429 responses from the backend.
+TicketNest integrates a simulated concert ticket booking system with the existing rate-limiting backend. The interface includes:
+
+- Concert seat selection and simulated ticket booking.
+- Booking history stored locally in the browser.
+- Real-time rate-limiting visualization with accepted and rejected requests.
+- Interactive demonstrations of all three rate-limiting algorithms.
+- Benchmark comparison and live boundary-burst demonstration.
+
+The frontend communicates with the Spring Boot backend and displays actual HTTP 200 and 429 responses. Ticket bookings are simulated; no real payments or ticket reservations are processed.
 
 ## Project structure
 
