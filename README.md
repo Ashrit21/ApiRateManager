@@ -6,6 +6,18 @@ A Java Spring Boot application for comparing API rate limiting algorithms throug
 
 Unrestricted API traffic can exhaust shared server resources. ApiRateManager demonstrates how independent per-client quotas can control request admission and how different algorithms behave under burst traffic.
 
+## Live demo
+
+Hosted on Render: https://apiratemanager-huka.onrender.com
+
+The app runs on Render's free tier, so it sleeps after about 15 minutes of inactivity. The first request after a break can take 50 seconds or more while it wakes up.
+
+Example API call:
+
+```
+https://apiratemanager-huka.onrender.com/demo/request?apiKey=demo-user&algorithm=token-bucket
+```
+
 ## Features
 
 - Fixed Window Counter, Sliding Window Counter and Token Bucket implementations.
@@ -14,10 +26,11 @@ Unrestricted API traffic can exhaust shared server resources. ApiRateManager dem
 - Browser-based live demonstration with request visualization and boundary-burst comparison.
 - Standalone benchmark using deterministic timestamps.
 - Java tests and reusable automated Postman collection.
+- Dockerised and deployed to Render.
 
 ## Technology stack
 
-Java 21, Spring Boot 4.2.0, Maven Wrapper, HTML/CSS/JavaScript, JUnit and Postman.
+Java 21, Spring Boot 4.2.0, Maven Wrapper, HTML/CSS/JavaScript, JUnit, Postman, Docker and Render.
 
 ## Architecture
 
@@ -73,6 +86,25 @@ On Linux/macOS:
 
 Open http://localhost:8080 in a browser to access TicketNest, a simulated concert ticket booking platform. Users can book tickets, view booking history, observe real-time rate limiting, and compare the three algorithms through the Analytics & Benchmark section. No separate frontend server is required.
 
+## Deployment
+
+The app is containerised with a multi-stage `Dockerfile` (Maven build on `eclipse-temurin:21-jdk`, runtime on `eclipse-temurin:21-jre`) and deployed to Render as a Docker web service.
+
+The server port is read from the `PORT` environment variable, defaulting to 8080 locally:
+
+```properties
+server.port=${PORT:8080}
+```
+
+To deploy your own copy:
+
+1. Fork or clone the repository.
+2. On Render, choose **New +** → **Web Service** and select the repository (or use the **Public Git Repository** tab).
+3. Set the language to **Docker**, the branch to `main`, and the instance type to **Free**.
+4. Click **Deploy web service**. No environment variables are required.
+
+Render builds the image on its own servers, so Docker does not need to be installed locally. If the repository is not under your own GitHub account, auto-deploy is unavailable; use **Manual Deploy** → **Deploy latest commit** after pushing changes.
+
 ## REST API
 
 ### Send a request
@@ -87,7 +119,7 @@ Open http://localhost:8080 in a browser to access TicketNest, a simulated concer
 ### Send a request using Postman
 
 1. Open Postman and create a new HTTP request.
-2. Select `GET` and enter `http://localhost:8080/demo/request`.
+2. Select `GET` and enter `http://localhost:8080/demo/request` (or `https://apiratemanager-huka.onrender.com/demo/request` for the hosted version).
 3. In the **Params** tab, set `apiKey` to `demo-user` and `algorithm` to `fixed-window`.
 4. Click **Send** and inspect the HTTP status and JSON response.
 5. Repeat requests rapidly to observe rate limiting. Use a fresh API key to start with unused quota.
@@ -168,6 +200,8 @@ On Linux/macOS use `./mvnw test`.
 2. Import [`postman/ApiRateManager.postman_collection.json`](postman/ApiRateManager.postman_collection.json) into Postman.
 3. Run the collection against `http://localhost:8080` using one iteration and no added request delay.
 
+To test the hosted version, set the base URL to `https://apiratemanager-huka.onrender.com` instead of `http://localhost:8080`.
+
 The recorded local run passed **60/60 assertions**. The collection covers request admission, rejection, client isolation, recovery and input validation. Timing-sensitive boundary-burst and gradual-refill behaviour were also examined manually.
 
 ### Frontend verification
@@ -186,6 +220,7 @@ The frontend communicates with the Spring Boot backend and displays actual HTTP 
 
 ```text
 ApiRateManager/
+├── Dockerfile
 ├── pom.xml
 ├── mvnw / mvnw.cmd
 ├── postman/
@@ -211,10 +246,10 @@ ApiRateManager/
 ## Limitations and future improvements
 
 - In-memory limiter state is lost on restart and is not shared across server instances.
+- The hosted demo runs on a free instance with cold starts, and limiter state resets whenever the service sleeps or restarts.
 - API keys identify clients for demonstration purposes; they are not authentication credentials.
 - Distributed rate limiting, state eviction, configurable quotas and production authentication are potential extensions.
 - Load testing for throughput, latency and concurrent traffic is outside the scope of the current boundary-burst benchmark.
-- Hosted deployment has not been verified.
 
 ## Contributors
 
